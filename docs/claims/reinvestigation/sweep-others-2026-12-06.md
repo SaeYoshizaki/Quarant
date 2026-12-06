@@ -62,19 +62,32 @@
 
 同じデータセットの同種の機器でも、平文で識別子を出していなかったもの：**Luohe Camera、ArloQ Camera、Arlo Basestation Camera、Netatmo Camera**（いずれも CIC、HTTP の中身は接続確認のみ）。同じカメラでも挙動が分かれることの証拠として残す。
 
-## 文書照合（＝「明確な矛盾」にするための条件）の状態
+## 文書照合（＝「明確な矛盾」にするための条件）— 2026-12-06 に Wayback で実施
 
-**未確認（この環境では確認不能）**。
+「明確な矛盾」と言うには、**収録の時点でベンダが「すべての通信を暗号化する」と言い切っていた**ことを当時の文書で確かめる必要がある（Sonos・Canary はこれを確かめた）。前回は `web.archive.org` がこの環境から遮断されていたが、**Claude in Chrome（ブラウザ拡張）を接続して Wayback を読み**、観測側が強い機器のベンダ文書を収録時点基準で照合した。短い引用は原文のまま。
 
-- 「明確な矛盾」と言うには、**収録の時点でベンダが「すべての通信を暗号化する」と言い切っていた**ことを、当時の文書で確かめる必要がある（Sonos・Canary はこれを Wayback で確かめた）。
-- 本セッションでは **`web.archive.org` がこの環境からブロックされており**（`Claude Code is unable to fetch from web.archive.org`）、収録時点（Ring＝2017、WeMo＝2018、CIC のカメラ＝2021 など）の文書を取得できなかった。現行の文書だけでは収録時点の主張の代わりにしない（プロジェクトの方針）。
-- したがって A・B はいずれも **観測＝確定／文書照合＝未確認**。ブラウザ（Claude in Chrome）を接続するか、収録時点の文書が取れれば判定に進める（24 件のときの Invoxia 文書と同じ遮断）。
+| ベンダ（機器） | 読んだ文書（保存日） | 伝送の暗号化についての記述 | 判定 |
+|---|---|---|---|
+| **Ring**（Doorbell） | Ring Privacy Notice（施行 2018-05-25、保存 2018-07-21、`eu.ring.com/pages/privacy`） | 「How We Protect Personal Information」は "administrative, technical and physical safeguards" の**一般的表現のみ**。暗号化・TLS・転送中の暗号化に**触れていない** | **公式文書に記載なし**（当時 FAQ／マーケの「転送中は暗号化」断言は未確認） |
+| **Belkin WeMo** | Belkin Privacy Policy（更新 2018-05-18、保存 2018-06-11、`belkin.com/us/privacypolicy`） | Security 節に「the transmission of information via the Internet is **not 100% secure**」と**明示的に否定** | **矛盾なし**（記載なし／むしろ一致。平文 MAC と整合） |
+| **Insteon**（Camera／Hub Pro） | Insteon Privacy Policy（施行 2019-05-15、保存 2019-08-17。**収録 2016 当時版は未取得**） | 「we **cannot ensure or warrant the security** of any information you transmit to us or receive from us」と**明示的に免責** | **矛盾なし**（記載なし）。ただし収録時点版は未確認 |
+| **Amcrest**（Camera） | Amcrest Privacy Policy（保存 2021-09-18、収録とほぼ同時期） | 「Internet data transmissions **cannot be guaranteed to be 100% secure**」と**明示的に否定**。しかも対象は「website」 | **矛盾なし**（記載なし） |
+| **TP-Link**（NC220 カメラ） | 収録時点（2016）の当時文書を Wayback で**辿れず** | — | **未確認**（当時文書が見つからない） |
+| **HeimVision**（closeli 系） | 公式のプライバシー文書が見つからず。報道・第三者記事のみ | 転送中の暗号化を述べた一次資料なし | **未確認** |
+| **Borun / V380**（av380.net） | V380 Pro のストア記載・マーケ | 「enhanced data security」という**評価の言葉のみ**（方法を書かない） | **判断不能** |
+| **Home Eye**（xyxcamera） | 公式文書が見つからず（無名の OEM） | — | **未確認** |
+
+**この照合で分かったこと**
+
+- 観測が強い機器でも、**どのベンダも「すべての通信を暗号化する」とは言い切っていない**。Ring は一般的な保護措置の記述のみ、Belkin・Insteon・Amcrest はむしろ「インターネットの伝送は 100% 安全ではない／保証できない」と**明示的に免責**していた。
+- つまり **24 件の外に新たな「明確な矛盾」は増えない**。Sonos・Canary が「明確な矛盾」になったのは、平文の観測があっただけでなく、**ごく少数だけが持つ「全通信を暗号化」という言い切り**があったからだ、という 24 件の結論を裏づける結果になった。
+- 中国系の無名カメラ（HeimVision／Borun／Home Eye）と TP-Link は、収録時点の一次文書が見つからない（または評価語のみ）ので **未確認／判断不能**。資料が見つからないことを新規性の根拠にはしない。
 
 ## まとめ
 
-- **観測のレベルでは、Sonos／Canary と同じ「自社サーバーへ平文で中身を送る」機器が、24 件の外にも複数ある**ことを、元データから確かめた：**Ring（平文の認証情報）、Home Eye／Borun／HeimVision／Amcrest（カメラの識別子・写真・鍵）、WeMo（平文 HTTP と MAC）**。
-- とくに **Ring（認証情報そのもの）と Home Eye（写真＋ストレージのキー）** は、24 件の Canary・SimCam と同格かそれ以上に強い観測。
-- ただし **「明確な矛盾」に格上げするには収録時点の「全暗号化」文書が要り、この環境では取得できていない**。現時点の結論は「観測は確定、文書照合は未確認」。
+- **観測のレベルでは、Sonos／Canary と同じ「自社サーバーへ平文で中身を送る」機器が、24 件の外にも複数ある**ことを元データから確かめた：**Ring（平文の認証情報）、Home Eye／Borun／HeimVision／Amcrest（カメラの識別子・写真・鍵）、WeMo（平文 HTTP と MAC）**。とくに Ring（認証情報そのもの）と Home Eye（写真＋ストレージのキー）は、24 件の Canary・SimCam と同格かそれ以上に強い観測。
+- **ただし文書照合（Wayback、収録時点基準）では、確認できたどのベンダも「全通信を暗号化」とは言っていない**。むしろ複数が「100% 安全ではない」と明示的に免責。**新たな「明確な矛盾」は見つからなかった**。
+- 結論：**観測＝確定／文書照合＝実施済み**。判定は 機器により「公式文書に記載なし（矛盾なし）」「未確認」「判断不能」。これは「平文の通信は広く観測されるが、“全暗号化” と断言する文書を持つのは Sonos・Canary のようなごく一部」という 24 件の知見を補強する。
 
 ## 使ったファイル
 
